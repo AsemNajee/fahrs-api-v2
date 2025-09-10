@@ -23,9 +23,9 @@ class StoreSpaceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title'=> ReadyValidation::TITLE,
+            'title'=> ReadyValidation::SPACE_TITLE,
             'slug'=> [...ReadyValidation::SPACE_SLUG, 'unique:spaces,slug'],
-            'photo'=> ReadyValidation::PHOTO,
+            // 'photo'=> ReadyValidation::PHOTO,
             // 'creatorId'=> ['exists:users,id'] // auto from the user's id
         ];
     }

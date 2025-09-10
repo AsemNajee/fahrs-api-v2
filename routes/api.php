@@ -3,6 +3,7 @@
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\SpaceController;
 use App\Http\Controllers\UserController;
+use App\Models\Space;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -19,9 +20,9 @@ Route::get('/dashboard/user/{user}', function (User $user) {
     ]);
 });
 
-Route::get('me', function () {
+Route::middleware('auth:sanctum')->get('me', function () {
     return response()->json(Auth::user());
-})->middleware('auth:sanctum');
+});
 
 Route::controller(UserController::class)->group(function(){
     Route::post('/register', 'store')->name('register');
@@ -30,16 +31,20 @@ Route::controller(UserController::class)->group(function(){
     Route::get('/user/{user}', 'show');
 });
 
-Route::controller(SpaceController::class)->group(function () {
+Route::middleware('auth:sanctum')->controller(SpaceController::class)->group(function () {
     Route::get('/spaces', 'index');
-    Route::post('/spaces', 'store');
+    Route::post('/spaces', 'store')->can('create', Space::class);
     Route::get('/spaces/{space}', 'show');
-})->middleware('auth:sanctum');
+});
 
-Route::controller(PostController::class)->group(function () {
+Route::middleware('auth:sanctum')->controller(PostController::class)->group(function () {
     Route::get('space/{space}/posts', 'index');
     Route::post('/posts', 'store');
-})->middleware('auth:sanctum');
+    Route::put('/posts/{post}', 'update')->can('update', 'post');
+    Route::delete('/posts/{post}', 'destroy')->can('delete', 'post');
+});
+
+
 // First Sprint
 /**
  * User Level

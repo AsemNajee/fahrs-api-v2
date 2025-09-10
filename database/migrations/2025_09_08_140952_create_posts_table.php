@@ -19,6 +19,7 @@ return new class extends Migration
             $table->text('content');
             $table->bigInteger('spaceId')->references('id')->on(Space::class);
             $table->bigInteger('posterId')->references('id')->on(User::class);
+            $table->softDeletes();
             $table->timestamps();
         });
     }

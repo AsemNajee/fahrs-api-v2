@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Space;
 use App\Http\Requests\StoreSpaceRequest;
 use App\Http\Requests\UpdateSpaceRequest;
+use Auth;
 use Exception;
 use Illuminate\Http\Request;
 
@@ -28,9 +29,9 @@ class SpaceController extends Controller
         if ($validated !== true) {
             return response()->json($validated, 422);
         }
-        // $validated = $request->validated();
-        $space = Space::create($request->all());
-        if ($space) {
+        $space = Space::make($request->all());
+        $space->creatorId = Auth::id();
+        if ($space->save()) {
             return response()->json($space);
         }
         return response()->json(status: 500);

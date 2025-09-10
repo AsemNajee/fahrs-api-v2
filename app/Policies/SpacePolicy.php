@@ -29,7 +29,7 @@ class SpacePolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -37,7 +37,7 @@ class SpacePolicy
      */
     public function update(User $user, Space $space): bool
     {
-        return false;
+        return $user->id === $space->creatorId;
     }
 
     /**
@@ -45,7 +45,7 @@ class SpacePolicy
      */
     public function delete(User $user, Space $space): bool
     {
-        return false;
+        return $user->id === $space->creatorId;
     }
 
     /**

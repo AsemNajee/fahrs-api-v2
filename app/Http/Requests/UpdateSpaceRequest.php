@@ -23,7 +23,7 @@ class UpdateSpaceRequest extends FormRequest
     public function rules(): array
     {
          return [
-            'title'=> ReadyValidation::TITLE,
+            'title'=> ReadyValidation::SPACE_TITLE,
             // unique ignore the old slug
             'slug'=> ReadyValidation::SPACE_SLUG,
             'photo'=> ReadyValidation::PHOTO,

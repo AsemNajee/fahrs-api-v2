@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('photo')->nullable();
             $table->bigInteger('creatorId')->references('id')->on(User::class);
             $table->string('slug')->unique();
+            $table->softDeletes();
             $table->timestamps();
         });
     }

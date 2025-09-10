@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Post;
 use App\Http\Requests\StorePostRequest;
 use App\Http\Requests\UpdatePostRequest;
+use Auth;
 use Illuminate\Http\Request;
 
 class PostController extends Controller
@@ -33,9 +34,10 @@ class PostController extends Controller
             return response()->json($validated, 422);
         }
         // $validated = $request->validated();
-        $space = Post::create($request->all());
-        if ($space) {
-            return response()->json($space);
+        $post = Post::make($request->all());
+        $post->posterId = Auth::id();
+        if ($post->save()) {
+            return response()->json($post);
         }
         return response()->json(status: 500);
     }
@@ -54,7 +56,16 @@ class PostController extends Controller
      */
     public function update(UpdatePostRequest $request, Post $post)
     {
-        //
+        $validated = static::validateRequest($request, new UpdatePostRequest());
+        if ($validated !== true) {
+            return response()->json($validated, 422);
+        }
+
+        $post->fill($request->only(['title', 'content']));
+        if($post->save()){
+            return response()->json($post);
+        }
+        return response()->json(status: 500);
     }
 
     /**
@@ -62,6 +73,6 @@ class PostController extends Controller
      */
     public function destroy(Post $post)
     {
-        //
+        return $post->delete();
     }
 }
