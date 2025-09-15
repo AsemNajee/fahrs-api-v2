@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Media;
 use App\Models\Post;
 use App\Http\Requests\StorePostRequest;
 use App\Http\Requests\UpdatePostRequest;
+use App\Models\Space;
+use App\Models\User;
+use Arr;
 use Auth;
 use Illuminate\Http\Request;
+use Storage;
 
 class PostController extends Controller
 {
@@ -18,25 +23,24 @@ class PostController extends Controller
         return response()->json(Post::all());
     }
 
-    // public function spacePosts(){
-    //     $posts = Post::with('poster')->where('')
-    //     return response()->json();
-    // }
-
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StorePostRequest $request)
     {
-        // temp validation because the validation of form request is redirect to main route
-        $validated = static::validateRequest($request, new StorePostRequest());
-        if ($validated !== true) {
-            return response()->json($validated, 422);
+        $validated = $request->validated();
+        $space = Space::find($request->spaceId);
+        if(!Auth::user()->can('can-manage-posts', $space)){
+            return response()->json(status: 401);
         }
-        // $validated = $request->validated();
-        $post = Post::make($request->all());
+        $post = Post::make($validated);
         $post->posterId = Auth::id();
         if ($post->save()) {
+            if($request->hasFile('photo')){
+                $allPhotos = $request->allFiles()['photo'];
+                $allMediaCreated = Media::add($allPhotos, (int)$post->id);
+                $post->setRelation('media', $allMediaCreated);
+            }
             return response()->json($post);
         }
         return response()->json(status: 500);
@@ -56,12 +60,8 @@ class PostController extends Controller
      */
     public function update(UpdatePostRequest $request, Post $post)
     {
-        $validated = static::validateRequest($request, new UpdatePostRequest());
-        if ($validated !== true) {
-            return response()->json($validated, 422);
-        }
-
-        $post->fill($request->only(['title', 'content']));
+        $validated = $request->validated();
+        $post->fill(Arr::only($validated, ['title', 'content']));
         if($post->save()){
             return response()->json($post);
         }

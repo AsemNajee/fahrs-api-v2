@@ -16,7 +16,7 @@ class Space extends Model
     }
 
     public function posts(){
-        return $this->hasMany(Post::class, 'spaceId')->with('poster');
+        return $this->hasMany(Post::class, 'spaceId')->with('poster')->with('media');
     }
 
     public function admins(){

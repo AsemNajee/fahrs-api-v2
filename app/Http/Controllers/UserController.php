@@ -24,15 +24,9 @@ class UserController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreUserRequest $request)
     {
-        // temp validation because the validation of form request is redirect to main route
-        $validated = static::validateRequest($request, new StoreUserRequest());
-        if ($validated !== true) {
-            return response()->json($validated, 422);
-        }
-
-        $user = User::create($request->all());
+        $user = User::create($request->validated());
         return $this->auth($user);
     }
 
@@ -45,27 +39,29 @@ class UserController extends Controller
         return response()->json($user);
     }
 
-    public function login(Request $request)
+    public function update(Request $request){
+        
+        Auth::user()->fill($request->only(['slug', 'name']));
+        return response()->json(Auth::user());
+    }
+
+    public function login(LoginUserRequest $request)
     {
-        // temp validation because the validation of form request is redirect to main route
-        $validated = static::validateRequest($request, new LoginUserRequest());
-        if ($validated !== true) {
-            return response()->json($validated, 422);
-        }
-        $user = User::where('slug', $request->slug)->first();
-        if ($user && Hash::check($request->password, $user->password)) {
+        $validated = $request->validated();
+        $user = User::where('slug', $validated['slug'])->first();
+        if ($user && Hash::check($validated['password'], $user->password)) {
             return $this->auth($user);
         } else {
             return response()->json([
-                'error' => 'password or slug is not valid'
-            ]);
+                'message' => 'password or slug is not valid'
+            ], 403);
         }
     }
 
     public function logout()
     {
         Auth::user()->tokens()->delete();
-        return response()->json();
+        return response()->json(status:204);
     }
 
     private function auth(User $user)
@@ -74,6 +70,6 @@ class UserController extends Controller
         return response()->json([
             'user' => $user,
             'token' => $token,
-        ], 201);
+        ], 200);
     }
 }

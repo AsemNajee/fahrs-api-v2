@@ -12,7 +12,7 @@ class Post extends Model
     use HasFactory, SoftDeletes;
 
     public function media(){
-        return $this->hasMany(Media::class);
+        return $this->hasMany(Media::class, 'postId');
     }
 
     public function poster(){

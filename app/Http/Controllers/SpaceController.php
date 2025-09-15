@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Space;
 use App\Http\Requests\StoreSpaceRequest;
 use App\Http\Requests\UpdateSpaceRequest;
+use Arr;
 use Auth;
-use Exception;
-use Illuminate\Http\Request;
+use Storage;
 
 class SpaceController extends Controller
 {
@@ -22,17 +22,18 @@ class SpaceController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreSpaceRequest $request)
     {
-        // temp validation because the validation of form request is redirect to main route
-        $validated = static::validateRequest($request, new StoreSpaceRequest());
-        if ($validated !== true) {
-            return response()->json($validated, 422);
+        $validated = $request->validated();
+        $space = Space::make($validated);
+        if($request->hasFile('photo')){
+            $photo = $request->file('photo');
+            $photoUrl = Storage::disk('public')->putFile($photo);
+            $space->photo = $photoUrl;
         }
-        $space = Space::make($request->all());
         $space->creatorId = Auth::id();
         if ($space->save()) {
-            return response()->json($space);
+            return response()->json($space->toResource());
         }
         return response()->json(status: 500);
     }
@@ -51,7 +52,11 @@ class SpaceController extends Controller
      */
     public function update(UpdateSpaceRequest $request, Space $space)
     {
-        //
+        $validated = $request->validated();
+        if($space->update(Arr::only($validated, ['title', 'slug']))){
+            return response()->json(status: 200);
+        }
+        return response()->json(status: 500);
     }
 
     /**
@@ -59,6 +64,9 @@ class SpaceController extends Controller
      */
     public function destroy(Space $space)
     {
-        //
+        if($space->delete()){
+            return response()->json(status: 204);
+        }
+        return response()->json(status: 500);
     }
 }

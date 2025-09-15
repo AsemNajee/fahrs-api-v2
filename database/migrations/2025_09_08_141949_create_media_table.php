@@ -18,8 +18,7 @@ return new class extends Migration
             $table->double('size');
             $table->string('url');
             $table->bigInteger('postId')->references('id')->on(Post::class);
-            $table->enum('type', ['pdf', 'png', 'jpg', 'zip', 'mp3', 'mp4']);
-            // $table->string('file');
+            $table->string('type');
             $table->softDeletes();
             $table->timestamps();
         });

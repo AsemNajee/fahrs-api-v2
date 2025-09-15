@@ -12,7 +12,7 @@ class UpdateSpaceRequest extends FormRequest
     public function authorize(): bool
     {
         // the owner of the space can update it
-        return false;
+        return true;
     }
 
     /**

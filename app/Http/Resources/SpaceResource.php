@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use Auth;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -18,7 +19,7 @@ class SpaceResource extends JsonResource
             'title'=> $this->title,
             'slug'=> $this->slug,
             'photo' => $this->photo,
-            'owenr' => $this->owner->toResource()
+            'creatorId' => $this->when($this->creatorId === Auth::id(), $this->creatorId)
         ];
     }
 }
